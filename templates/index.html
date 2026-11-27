@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard: check a link before you click</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <h1>PhishGuard</h1>
+    <p>Detect the threat before you click.</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="scan-title">
+      <h2 id="scan-title">Check a URL</h2>
+      <form id="scan-form" novalidate>
+        <label for="url-input">Paste the link you want to check</label>
+        <div class="row">
+          <input id="url-input" name="url" type="text" inputmode="url" autocomplete="off"
+                 spellcheck="false" placeholder="http://example.net/..." maxlength="2048" required>
+          <button id="scan-btn" type="submit">Scan URL</button>
+        </div>
+        <p class="hint">PhishGuard reads the link as text. It never opens the site.</p>
+      </form>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="result" class="panel" aria-labelledby="result-title" aria-live="polite" hidden>
+      <h2 id="result-title">Result</h2>
+      <div class="summary">
+        <div class="gauge" id="gauge">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="52"></circle>
+            <circle class="fill" id="gauge-fill" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="gauge-text"><span id="score">0</span><small>out of 100</small></div>
+        </div>
+        <div>
+          <p id="level" class="level"></p>
+          <p id="scanned-url" class="url-text"></p>
+        </div>
+      </div>
+
+      <h3>URL breakdown</h3>
+      <p id="breakdown" class="breakdown" aria-label="The URL split into its parts"></p>
+      <p class="legend" aria-hidden="true">
+        <span class="seg-scheme">scheme</span>
+        <span class="seg-userinfo">before @</span>
+        <span class="seg-subdomain">subdomain</span>
+        <span class="seg-domain">real domain</span>
+        <span class="seg-ip">IP address</span>
+        <span class="seg-path">path</span>
+      </p>
+      <p class="hint">The real site is the highlighted domain. Everything before it is just decoration.</p>
+
+      <h3>Warning signs</h3>
+      <ul id="reasons" class="reasons"></ul>
+
+      <h3>What to do</h3>
+      <ul id="advice" class="advice"></ul>
+
+      <p id="disclaimer" class="disclaimer"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="bulk-title">
+      <h2 id="bulk-title">Bulk scan</h2>
+      <label for="bulk-input">Paste up to 50 URLs, one per line</label>
+      <textarea id="bulk-input" rows="5" spellcheck="false" maxlength="100000"
+                placeholder="http://example.net/login&#10;https://bit.ly/abc123"></textarea>
+      <div class="row bulk-actions">
+        <button id="bulk-btn" type="button">Scan all</button>
+        <button id="csv-btn" type="button" class="secondary" hidden>Download CSV</button>
+      </div>
+      <p id="bulk-error" class="error" role="alert" hidden></p>
+      <p id="bulk-summary" class="hint" aria-live="polite" hidden></p>
+      <div class="table-wrap" id="bulk-wrap" hidden>
+        <table class="bulk-table">
+          <thead><tr><th>URL</th><th>Score</th><th>Level</th><th>Rules</th></tr></thead>
+          <tbody id="bulk-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    {% if history_enabled %}
+    <section class="panel" aria-labelledby="history-title">
+      <div class="history-head">
+        <h2 id="history-title">Scan history</h2>
+        <button id="clear-btn" type="button" class="secondary">Clear history</button>
+      </div>
+      <ul id="history" class="history"></ul>
+      <p id="history-empty" class="hint">No scans yet. Paste a link above to start.</p>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    <p>Think before you click. Scores are indicators, not proof of phishing.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
